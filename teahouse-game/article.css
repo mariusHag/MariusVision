@@ -1,25 +1,104 @@
-.game-article-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 32px;
+.game-article-intro,
+.game-article-method,
+.game-article-status {
+    max-width: 660px;
 }
 
-.game-article-intro video {
+.game-article-method,
+.game-article-studies,
+.game-article-status {
+    margin-top: 40px;
+}
+
+.game-article h2 {
+    margin: 0 0 14px;
+}
+
+.game-article-method ol {
+    padding-inline-start: 1.4em;
+}
+
+.game-article-method li + li {
+    margin-top: 8px;
+}
+
+.game-study {
+    padding: clamp(18px, 4vw, 32px);
+    border: 1px solid var(--line);
+    background-color: #eae9e6;
+    background-color: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.game-study + .game-study {
+    margin-top: 24px;
+}
+
+.game-study .project-text h3 {
+    margin: 0 0 12px;
+}
+
+.game-study-with-video {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 28%);
+    align-items: start;
+    gap: clamp(16px, 4vw, 32px);
+}
+
+.game-study-video {
+    margin: 0;
+    max-width: 230px;
+}
+
+.game-study-video video {
     display: block;
-    width: min(100%, 270px);
+    width: 100%;
     height: auto;
-    justify-self: center;
     background: #111;
 }
 
-.game-article .project-text h2 {
-    margin: 48px 0 14px;
+.game-study-video figcaption {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: var(--font-size-sm);
+}
+
+.game-study .game-study-images {
+    margin: 20px 0 0;
+}
+
+.game-study-questions {
+    margin-top: 24px;
+}
+
+.game-study-questions h4 {
+    margin: 0 0 8px;
+}
+
+.game-study-questions details {
+    border-top: 1px solid var(--line);
+}
+
+.game-study-questions details:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.game-study-questions summary {
+    padding: 10px 0;
+    cursor: pointer;
+}
+
+.game-study-questions summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.game-study-questions details p {
+    max-width: 66ch;
+    margin: 0 0 12px;
 }
 
 @media (max-width: 600px) {
-    .game-article-intro {
+    .game-study-with-video {
         grid-template-columns: 1fr;
-        gap: 24px;
     }
 }

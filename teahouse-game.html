@@ -6,7 +6,7 @@
         <link href="/teahouse-game/article.css" rel="stylesheet">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Understanding meaningful friction in architecture through video game development | Marius Vision</title>
+        <title>What would be left if AI could design for us? | Marius Vision</title>
     </head>
     <body>
         <header>
@@ -33,48 +33,87 @@
             <div class="container">
                 <article class="project-content game-article">
                     <div class="project-description">
-                        <h1>Understanding meaningful friction in architecture through video game development</h1>
+                        <h1>What would be left if AI could design for us?</h1>
                     </div>
-                    <div class="game-article-intro">
-                        <p>Most games use scarcity to create meaning. Not enough resources, not enough time. But what if the future is one of abundance: infinite materials, infinite labor, infinite intelligence? What then is the role of architecture?</p>
-                        <p>I believe architecture was never only about the building. Like drawing, it is a language for discovering intention, not just executing it. AI can give us exactly what we ask for, but it cannot tell us what we ought to want. That discovery requires friction.</p>
-                        <p>This tool is an experiment in that friction. You place a dock in the ocean; snow meets it, cliffs resist it. You can follow the contour or penetrate it, but the stone cracks, warns you, and eventually yields, leaving a new terrain behind. It asks what happens when human will collides with the intention of the physical world, and how, in that collision, a third landscape emerges that neither of us would have made alone.</p>
-                        <p>If the promise of generative AI is the elimination of all resistance between desire and result, then architecture is the counter-argument. The obstacle is not a bug to be bypassed. It is sacred. It is where we discover our own intentions, and perhaps, the intentions of nature itself.</p>
-                        <video controls playsinline preload="metadata" poster="/images/game/gameplay-57-87.jpg" aria-label="Screen recording of the game’s construction system">
-                            <source src="/images/game/gameplay-57-87.mp4" type="video/mp4">
-                            <a href="/images/game/gameplay-57-87.mp4">Download the screen recording</a>
-                        </video>
+                    <div class="project-text game-article-intro">
+                        <p>I started thinking about this because I was worried that AI might replace architects. I wanted to know if there was some part of the work so close to something in us, almost to the soul, that it couldn’t be replaced.</p>
+                        <p>After a while, that question felt naive to me. Claims about what AI can’t do keep getting overturned. I became more curious about what would be left if the work could be done for us. We don’t ask a robot to go to the beach for us or to play a game in our place. I wonder if there’s anything like that in architecture, something in the process itself that I’d still want to do even if I could get the result another way.</p>
                     </div>
-                    <div class="project-text">
-                        <h2>The premise</h2>
-                        <p>The player can freely place terrain, build houses, and shape the landscape. The world may look empty, but it is already full of forces and intentions of its own. What happens when they meet the player’s intentions? What might those encounters reveal about the place and what is worth building there?</p>
-                        <h2>What the project investigates</h2>
-                        <p>The stated purpose is to make experiments that inform how architecture is shaped inside interactive systems — specifically the systems in which a user is free to create whatever they want. This matters for a future in which AI and robotics produce enough growth that resources stop being the constraint, and it matters right now for every tool that puts design into the hands of people who are not architects.</p>
-                    </div>
-                    <div class="project-images two-column">
-                        <div class="image-container">
-                            <img src="/images/game/game-block-prototype.jpg" alt="Early prototype: grey blocks with side view and plan panels in the corner">
-                        </div>
-                        <div class="image-container">
-                            <img src="/images/game/game-dock-dusk.jpg" alt="Dock, stair and lamps built at dusk, with the construction palette open">
-                        </div>
-                    </div>
-                    <div class="project-text">
-                        <h2>The building system, and the finding I was not looking for</h2>
-                        <p>The game needed a construction system, so I built one: layers, a plan and a section read side by side, then docks, stairs, roofs, cornices, ladders, lamps. Testing it produced something I had not set out to research. The rules governing how blocks are formed and placed reward particular attentions and particular ideas very strongly, and suppress others just as strongly. The constraint does not merely permit the design — it does a large share of the designing.</p>
-                        <p>That was not the original research intention. It has become part of what the project investigates, and it is the most directly transferable result so far: any interface that lets a non-architect shape space is making the same kind of decision, usually without noticing.</p>
-                    </div>
-                    <div class="project-images two-column">
-                        <div class="image-container">
-                            <img src="/images/game/game-construction.jpg" alt="Built dockside structure with a figure standing at the water's edge">
-                        </div>
-                        <div class="image-container">
-                            <img src="/images/game/game-facades.jpg" alt="Collaged façades in stucco and stone with windows and doors of different periods">
-                        </div>
-                    </div>
-                    <div class="project-text">
+                    <section class="project-text game-article-method" aria-labelledby="research-method">
+                        <h2 id="research-method">Research method</h2>
+                        <p>My hypothesis is that some of this might have to do with intention. In trying to give shape to an idea, you also get to know how a material behaves, what a place allows, and what earlier uses have left behind. I want to study whether that encounter changes what you’re trying to make and whether the experience of working through it has value in its own right.</p>
+                        <ol>
+                            <li><strong>Set the conditions.</strong> Choose a design task and an encounter to study. Record what I’m trying to make, including what’s still undecided.</li>
+                            <li><strong>Record the decisions.</strong> Trace what I notice, what I do in response, and where practical aims and the shapes I’m drawn to meet or come apart.</li>
+                            <li><strong>Compare the attempts.</strong> Return to the same task before changing a condition. Record what mattered during the work and what mattered about the result. Use that comparison to choose what to vary next.</li>
+                        </ol>
+                    </section>
+                    <section class="game-article-studies" aria-labelledby="research-studies">
+                        <h2 id="research-studies">Studies</h2>
+                        <section class="game-study" aria-labelledby="cliff-and-dock">
+                            <div class="game-study-with-video">
+                                <div class="project-text">
+                                    <h3 id="cliff-and-dock">The cliff and the dock</h3>
+                                    <p>You place a dock in the ocean and snow settles on it. At a cliff you can follow its contour or build into it. The rock cracks as you build. Keep going and part of the cliff breaks away, leaving a new shoreline, a third landscape. You choose where to act, but the cliff decides where it yields.</p>
+                                    <p>For this study I’ll start twice with the same stretch of shore and the same aim for the dock. I’ll compare what I notice around the crack, what I decide to build, and what the experience is like once I know a little more about how the rock yields.</p>
+                                </div>
+                                <figure class="game-study-video">
+                                    <video controls playsinline preload="metadata" poster="/images/game/gameplay-57-87.jpg" aria-label="Gameplay recording of the construction system">
+                                        <source src="/images/game/gameplay-57-87.mp4" type="video/mp4">
+                                        <a href="/images/game/gameplay-57-87.mp4">Download the gameplay recording</a>
+                                    </video>
+                                    <figcaption>Gameplay recording</figcaption>
+                                </figure>
+                            </div>
+                            <div class="game-study-questions">
+                                <h4>Working questions</h4>
+                                <details>
+                                    <summary>What happens to the dock I had in mind when the rock starts to crack?</summary>
+                                    <p>Keep the initial sketch beside the recording. Note the first decision after the crack and whether it changes the aim for the dock, the way I pursue it, or neither.</p>
+                                </details>
+                                <details>
+                                    <summary>What changes when I work with the same cliff again?</summary>
+                                    <p>Compare what I can anticipate and use on the second attempt. Record what mattered during the work before reviewing the finished dock.</p>
+                                </details>
+                            </div>
+                        </section>
+                        <section class="game-study" aria-labelledby="building-system">
+                            <div class="project-text">
+                                <h3 id="building-system">The building system</h3>
+                                <p>I built a construction system with layers, a plan and a section read side by side, and parts such as docks, stairs and roofs. In testing, I noticed that the rules for forming and placing blocks made some ideas easier to pursue and others harder to see. This study follows how those rules enter a design decision.</p>
+                            </div>
+                            <div class="project-images two-column game-study-images">
+                                <div class="image-container">
+                                    <img src="/images/game/game-block-prototype.jpg" loading="lazy" alt="Early block prototype with side view and plan panels">
+                                </div>
+                                <div class="image-container">
+                                    <img src="/images/game/game-dock-dusk.jpg" loading="lazy" alt="Dock, stair and lamps built at dusk with the construction palette open">
+                                </div>
+                            </div>
+                            <div class="project-images two-column game-study-images">
+                                <div class="image-container">
+                                    <img src="/images/game/game-construction.jpg" loading="lazy" alt="Built dockside structure with a figure standing at the water's edge">
+                                </div>
+                                <div class="image-container">
+                                    <img src="/images/game/game-facades.jpg" loading="lazy" alt="Collaged façades in stucco and stone with windows and doors of different periods">
+                                </div>
+                            </div>
+                            <div class="game-study-questions">
+                                <h4>Working questions</h4>
+                                <details>
+                                    <summary>Which shapes become easier to imagine because of the building rules?</summary>
+                                    <p>Repeat the same design task with one placement rule changed. Compare which shapes I try, which I set aside, and when each possibility occurs to me.</p>
+                                </details>
+                                <details>
+                                    <summary>How does a placement rule change the experience of making?</summary>
+                                    <p>Compare where I spend time exploring a form and where I spend it managing the tool. Review those notes alongside the two finished designs.</p>
+                                </details>
+                            </div>
+                        </section>
+                    </section>
+                    <div class="project-text game-article-status">
                         <h2>Status</h2>
-                        <p>In active development, and early. The construction system, the layered building views and the first version of the world are running; the spirits, the crossing and the narrative rhythm are not yet built. The screenshots above run from the first block prototype through to the current state of the waterfront.</p>
+                        <p>The construction system, the layered building views and the first version of the world are running. The spirits, the crossing and the narrative rhythm are still in development.</p>
                     </div>
                 </article>
             </div>
