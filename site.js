@@ -172,10 +172,9 @@
 
             const name = document.getElementById('name')?.value.trim() || '';
             const email = document.getElementById('email')?.value.trim() || '';
-            const service = document.getElementById('service')?.selectedOptions[0]?.textContent.trim() || '';
             const message = document.getElementById('message')?.value.trim() || '';
             const subject = encodeURIComponent(`Marius Vision inquiry${name ? ` from ${name}` : ''}`);
-            const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nInterest: ${service}\n\n${message}`);
+            const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
 
             window.location.href = `mailto:mariushagelskjaer@gmail.com?subject=${subject}&body=${body}`;
         });
