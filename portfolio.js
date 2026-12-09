@@ -12,11 +12,11 @@ document.write(`
                         <a href="/teahouse-game/" class="service-card-link">
                             <article class="service-card">
                                 <div class="service-img">
-                                    <img src="/images/game/game-waterfront.jpg" alt="Waterfront built inside the game">
+                                    <img src="/images/game/gameplay-57-87.jpg" alt="A player standing on a snowy cliff in building mode" style="object-position: center 70%">
                                 </div>
                                 <div class="service-title">
-                                    <p>Teahouse and Spirit World</p>
-                                    <p class="service-note">Building without scarcity — and what the building system turned out to teach</p>
+                                    <p>Why Build?</p>
+                                    <p class="service-note">A building game about how resistance shapes what we make.</p>
                                 </div>
                             </article>
                         </a>
