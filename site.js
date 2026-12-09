@@ -161,7 +161,7 @@
     }
 
     function wireContactForm() {
-        const form = document.querySelector('.contact-form');
+        const form = document.querySelector('.contact-form:not([action])');
 
         if (!form) {
             return;
