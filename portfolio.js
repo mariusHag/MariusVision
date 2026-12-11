@@ -2,8 +2,7 @@ document.write(`
 <section class="content-section">
     <div class="container">
         <div class="mv-box work-box">
-            <aside class="box-side contact-card" aria-labelledby="work-contact-title">
-                <h3 id="work-contact-title">Contact</h3>
+            <aside class="box-side contact-card" aria-label="Contact">
                 <ul class="contact-links">
                     <li>
                         <a href="mailto:mariushagelskjaer@gmail.com">
