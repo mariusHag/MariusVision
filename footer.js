@@ -11,4 +11,5 @@ document.write(`
             </div>
         </div>
     </footer>
+    <a href="#" class="to-top" aria-label="Back to top">TOP<svg aria-hidden="true" viewBox="0 0 10 7"><path d="M1 6 L5 1.5 L9 6"></path></svg></a>
 `);

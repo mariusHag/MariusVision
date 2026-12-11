@@ -1,34 +1,55 @@
 document.write(`
 <section class="content-section">
     <div class="container">
-        <div class="services-container">
-            <div class="services-groups">
-                <div class="portfolio-group">
-                    <div class="category-divider">
-                        <hr class="category-line">
-                        <span class="category-label">Game development</span>
-                    </div>
-                    <div class="services-grid">
+        <div class="mv-box work-box">
+            <aside class="box-side contact-card" aria-labelledby="work-contact-title">
+                <h3 id="work-contact-title">Contact</h3>
+                <ul class="contact-links">
+                    <li>
+                        <a href="mailto:mariushagelskjaer@gmail.com">
+                            <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"></rect><path d="M3.5 6l8.5 7 8.5-7"></path></svg>
+                            <span>mariushagelskjaer@gmail.com</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://www.instagram.com/mariushagelskjaer" target="_blank" rel="noopener">
+                            <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="icon-dot" cx="17.3" cy="6.7" r="0.9"></circle></svg>
+                            <span>Instagram</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://dk.linkedin.com/in/marius-hagelskj%C3%A6r" target="_blank" rel="noopener">
+                            <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 10.5V17"></path><circle class="icon-dot" cx="8" cy="7.4" r="0.9"></circle><path d="M12 17v-6.5M12 13.2c0-1.6 1.1-2.7 2.5-2.7s2.5 1 2.5 2.7V17"></path></svg>
+                            <span>LinkedIn</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="qr-code">
+                    <img src="/images/MV1.png" alt="Contact QR code"><span>Scan to connect</span>
+                </div>
+            </aside>
+
+            <div class="box-main">
+                <div class="box-cell">
+                    <h3 class="box-label">Game development</h3>
+                    <div class="work-cards">
                         <a href="/teahouse-game/" class="service-card-link">
                             <article class="service-card">
                                 <div class="service-img">
-                                    <img src="/images/game/game-waterfront.jpg" alt="Waterfront built inside the game">
+                                    <img src="/images/game/gameplay-57-87.jpg" alt="A player standing on a snowy cliff in building mode" style="object-position: center 70%">
                                 </div>
                                 <div class="service-title">
-                                    <p>Teahouse and Spirit World</p>
-                                    <p class="service-note">Building without scarcity — and what the building system turned out to teach</p>
+                                    <p>Why Build?</p>
+                                    <p class="service-note">A building game about how resistance shapes what we make.</p>
                                 </div>
                             </article>
                         </a>
                     </div>
                 </div>
 
-                <div class="portfolio-group">
-                    <div class="category-divider">
-                        <hr class="category-line">
-                        <span class="category-label">Architecture</span>
-                    </div>
-                    <div class="services-grid">
+                <div class="box-cell box-cell--wide">
+                    <h3 class="box-label">Architecture</h3>
+                    <div class="work-cards">
                         <a href="/first-semester-project/" class="service-card-link">
                             <article class="service-card">
                                 <div class="service-img">
@@ -54,12 +75,9 @@ document.write(`
                     </div>
                 </div>
 
-                <div class="portfolio-group">
-                    <div class="category-divider">
-                        <hr class="category-line">
-                        <span class="category-label">Essays</span>
-                    </div>
-                    <div class="services-grid">
+                <div class="box-cell box-cell--wide">
+                    <h3 class="box-label">Essays</h3>
+                    <div class="work-cards">
                         <a href="/where-is-alhambra/" class="service-card-link">
                             <article class="service-card">
                                 <div class="service-img">
@@ -85,12 +103,9 @@ document.write(`
                     </div>
                 </div>
 
-                <div class="portfolio-group">
-                    <div class="category-divider">
-                        <hr class="category-line">
-                        <span class="category-label">Image work</span>
-                    </div>
-                    <div class="services-grid">
+                <div class="box-cell">
+                    <h3 class="box-label">Image work</h3>
+                    <div class="work-cards">
                         <a href="/portrait-of-us/" class="service-card-link">
                             <article class="service-card">
                                 <div class="service-img">
