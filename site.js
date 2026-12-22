@@ -294,11 +294,11 @@
     function init() {
         cleanLegacyUrl();
         cleanLinks();
+        setupProjectGallery();
+        setupProjectNavigation();
         injectLanguageButtons();
         loadTranslationWidget();
         wireContactForm();
-        setupProjectGallery();
-        setupProjectNavigation();
     }
 
     if (document.readyState === 'loading') {
