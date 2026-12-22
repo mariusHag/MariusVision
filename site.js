@@ -192,10 +192,11 @@
         dialog.setAttribute('aria-label', 'Project image gallery');
         dialog.innerHTML = '<button type="button" class="mv-lightbox-close" aria-label="Close gallery">&#215;</button>' +
             '<button type="button" class="mv-lightbox-prev" aria-label="Previous image">&#8249;</button>' +
-            '<figure><img alt=""><figcaption aria-live="polite"></figcaption></figure>' +
+            '<figure><div class="mv-lightbox-stage"><img alt="" draggable="false"></div><figcaption aria-live="polite"></figcaption></figure>' +
             '<button type="button" class="mv-lightbox-next" aria-label="Next image">&#8250;</button>';
         document.body.appendChild(dialog);
-        const large = dialog.querySelector('figure img');
+        const stage = dialog.querySelector('.mv-lightbox-stage');
+        const large = stage.querySelector('img');
         const caption = dialog.querySelector('figcaption');
         const close = dialog.querySelector('.mv-lightbox-close');
         const prev = dialog.querySelector('.mv-lightbox-prev');
@@ -203,6 +204,7 @@
         let index = 0;
         let opener;
         function showImage(i) {
+            resetZoom();
             index = (i + images.length) % images.length;
             const source = images[index];
             large.src = source.currentSrc || source.src;
@@ -220,17 +222,103 @@
                 showImage(index + (event.key === 'ArrowLeft' ? -1 : 1));
             }
         });
-        let startX, startY;
-        large.addEventListener('touchstart', event => {
-            startX = event.changedTouches[0].clientX;
-            startY = event.changedTouches[0].clientY;
-        }, {passive:true});
-        large.addEventListener('touchend', event => {
-            const dx = event.changedTouches[0].clientX - startX;
-            const dy = event.changedTouches[0].clientY - startY;
-            if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy)) showImage(index + (dx > 0 ? -1 : 1));
-        }, {passive:true});
+
+        // Keep image transforms inside the image stage instead of zooming the
+        // page. Pointer capture keeps a drag from becoming an arrow-button tap.
+        const pointers = new Map();
+        let zoom = 1, panX = 0, panY = 0;
+        let gesture = null, hadPinch = false, didMove = false, lastTap = null;
+        const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+        function renderZoom() {
+            const maxX = Math.max(0, (large.offsetWidth * zoom - stage.clientWidth) / 2);
+            const maxY = Math.max(0, (large.offsetHeight * zoom - stage.clientHeight) / 2);
+            panX = clamp(panX, -maxX, maxX);
+            panY = clamp(panY, -maxY, maxY);
+            large.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + zoom + ')';
+            stage.classList.toggle('is-zoomed', zoom > 1.01);
+        }
+        function resetZoom() {
+            zoom = 1; panX = 0; panY = 0;
+            pointers.clear();
+            gesture = null; hadPinch = false; didMove = false; lastTap = null;
+            renderZoom();
+        }
+        function point(event) { return {x:event.clientX, y:event.clientY}; }
+        function midpoint(a,b) { return {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
+        function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y); }
+        function relative(point) {
+            const r = stage.getBoundingClientRect();
+            return {x:point.x-r.left-r.width/2, y:point.y-r.top-r.height/2};
+        }
+        function beginPinch() {
+            const [a,b] = Array.from(pointers.values());
+            gesture = {type:'pinch', distance:Math.max(distance(a,b),1), center:relative(midpoint(a,b)),
+                zoom, panX, panY};
+            hadPinch = true;
+        }
+        function beginSingle(p) {
+            gesture = {type:zoom>1.01?'pan':'swipe',start:p,panX,panY};
+        }
+        stage.addEventListener('pointerdown', event => {
+            if (event.pointerType === 'mouse') return;
+            if (pointers.size === 0) {hadPinch=false; didMove=false;}
+            pointers.set(event.pointerId,point(event));
+            stage.setPointerCapture(event.pointerId);
+            if (pointers.size===1) beginSingle(point(event));
+            if (pointers.size===2) beginPinch();
+        });
+        stage.addEventListener('pointermove', event => {
+            if (!pointers.has(event.pointerId) || !gesture) return;
+            event.preventDefault();
+            const p=point(event);
+            pointers.set(event.pointerId,p);
+            if (pointers.size>=2 && gesture.type==='pinch') {
+                const [a,b]=Array.from(pointers.values());
+                const center=relative(midpoint(a,b));
+                zoom=clamp(gesture.zoom*distance(a,b)/gesture.distance,1,6);
+                if (zoom<1.01) zoom=1;
+                const ratio=zoom/gesture.zoom;
+                panX=center.x-(gesture.center.x-gesture.panX)*ratio;
+                panY=center.y-(gesture.center.y-gesture.panY)*ratio;
+                didMove=true; renderZoom();
+            } else if (pointers.size===1 && gesture.type!=='pinch') {
+                const dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
+                if (Math.hypot(dx,dy)>8) didMove=true;
+                if (gesture.type==='pan') {
+                    panX=gesture.panX+dx;panY=gesture.panY+dy;renderZoom();
+                }
+            }
+        });
+        function finishPointer(event, cancelled) {
+            if (!pointers.has(event.pointerId)) return;
+            const p=point(event), previous=gesture;
+            pointers.delete(event.pointerId);
+            if (pointers.size>=2) {beginPinch();return;}
+            if (pointers.size===1) {beginSingle(pointers.values().next().value);return;}
+            gesture=null;
+            if (!cancelled && previous && !hadPinch) {
+                const dx=p.x-previous.start.x,dy=p.y-previous.start.y;
+                if (previous.type==='swipe' && zoom===1 && Math.abs(dx)>65 && Math.abs(dx)>Math.abs(dy)*1.25) {
+                    showImage(index+(dx>0?-1:1));return;
+                }
+                // A double tap is a convenient alternative to pinch zoom.
+                if (!didMove && Math.hypot(dx,dy)<12) {
+                    const now=Date.now();
+                    if (lastTap && now-lastTap.time<300 && distance(p,lastTap.point)<28) {
+                        if (zoom>1.01) {zoom=1;panX=0;panY=0;}
+                        else {const at=relative(p);zoom=2.5;panX=at.x*(1-zoom);panY=at.y*(1-zoom);}
+                        renderZoom();lastTap=null;
+                    } else lastTap={time:now,point:p};
+                } else lastTap=null;
+            } else lastTap=null;
+        }
+        stage.addEventListener('pointerup', event => finishPointer(event,false));
+        stage.addEventListener('pointercancel', event => finishPointer(event,true));
+        stage.addEventListener('lostpointercapture', event => finishPointer(event,true));
+        large.addEventListener('load', renderZoom);
+        window.addEventListener('resize', renderZoom);
         dialog.addEventListener('close', () => {
+            resetZoom();
             document.body.classList.remove('mv-gallery-open');
             if (opener) opener.focus({preventScroll:true});
         });
