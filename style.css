@@ -925,20 +925,20 @@ body.mv-gallery-open { overflow:hidden; }
 .mv-lightbox figcaption { margin:12px 0; color:#ddd; font-size:12px; text-align:center; pointer-events:auto; }
 .mv-lightbox button { background:rgba(0,0,0,.35); color:#fff; border:0; cursor:pointer; font:inherit; font-size:42px; min-width:44px; min-height:44px; line-height:1; }
 .mv-lightbox button:focus-visible { outline:2px solid #fff; outline-offset:-3px; }
-.mv-lightbox-next-preview:focus-visible { outline:2px solid #111; outline-offset:-4px; }
+.mv-lightbox-prev-preview:focus-visible, .mv-lightbox-next-preview:focus-visible { outline:2px solid #111; outline-offset:-4px; }
 .to-top:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
-.mv-lightbox button, .mv-lightbox-next-preview, .mv-image-open, .to-top { user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-.mv-lightbox button:focus:not(:focus-visible), .mv-lightbox-next-preview:focus:not(:focus-visible), .mv-image-open:focus:not(:focus-visible), .to-top:focus:not(:focus-visible) { outline:none; }
-.mv-lightbox-arrow, .mv-lightbox-next-label, .to-top svg { pointer-events:none; }
+.mv-lightbox button, .mv-lightbox-prev-preview, .mv-lightbox-next-preview, .mv-image-open, .to-top { user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.mv-lightbox button:focus:not(:focus-visible), .mv-lightbox-prev-preview:focus:not(:focus-visible), .mv-lightbox-next-preview:focus:not(:focus-visible), .mv-image-open:focus:not(:focus-visible), .to-top:focus:not(:focus-visible) { outline:none; }
+.mv-lightbox-arrow, .mv-lightbox-prev-label, .mv-lightbox-next-label, .to-top svg { pointer-events:none; }
 .mv-lightbox button[hidden] { display:none; }
-.mv-lightbox-prev { grid-column:1; grid-row:1; justify-self:center; z-index:1; }
+.mv-lightbox-prev-wrap { grid-column:1; grid-row:1; justify-self:center; z-index:1; position:relative; }
 .mv-lightbox-next-wrap { grid-column:3; grid-row:1; justify-self:center; z-index:1; position:relative; }
 .mv-lightbox-close { position:absolute; right:12px; top:12px; z-index:2; }
 
 
 .mv-lightbox button:disabled { opacity:.28; cursor:default; }
 .mv-lightbox-prev, .mv-lightbox-next { display:flex; flex-direction:column; align-items:center; justify-content:center; width:48px; height:48px; padding:0; }
-.mv-lightbox-next { position:relative; }
+.mv-lightbox-prev, .mv-lightbox-next { position:relative; }
 .mv-lightbox-arrow { display:block; width:26px; height:26px; flex:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
 .mv-lightbox-arrow--next { transform:scaleX(-1); }
 .mv-lightbox-next-label,
@@ -959,11 +959,29 @@ body.mv-gallery-open { overflow:hidden; }
   .mv-lightbox.has-next-project .mv-lightbox-next-wrap:has(.mv-lightbox-next-preview:focus-visible) .mv-lightbox-next-preview { display:flex; }
 }
 .mv-lightbox.has-next-project .mv-lightbox-next-wrap.preview-open .mv-lightbox-next-preview { display:flex; }
+.mv-lightbox-prev-label,
+.mv-lightbox-prev-preview { display:none; }
+.mv-lightbox.has-prev-project .mv-lightbox-prev { width:64px; height:56px; }
+.mv-lightbox.has-prev-project .mv-lightbox-prev-label { display:block; font-size:9px; line-height:1.15; text-align:center; text-transform:uppercase; letter-spacing:.08em; margin:4px 0; }
+.mv-lightbox.has-prev-project .mv-lightbox-prev-preview {
+    position:absolute; left:100%; top:50%; transform:translateY(-50%);
+    width:248px; box-sizing:border-box; background:#fff; color:#111; padding:9px;
+    align-items:center; gap:10px; text-align:left; font-size:14px; line-height:1.3; text-decoration:none;
+}
+.mv-lightbox-prev-preview img { width:68px; height:68px; flex:none; object-fit:cover; display:block; }
+.mv-lightbox-prev-preview small { display:block; text-transform:uppercase; letter-spacing:.06em; font-size:10px; color:#666; margin-bottom:5px; }
+.mv-lightbox-prev-preview strong { display:block; font-weight:normal; }
+@media (hover:hover) and (pointer:fine) {
+  .mv-lightbox.has-prev-project .mv-lightbox-prev-wrap:hover .mv-lightbox-prev-preview,
+  .mv-lightbox.has-prev-project .mv-lightbox-prev-wrap:has(.mv-lightbox-prev:focus-visible) .mv-lightbox-prev-preview,
+  .mv-lightbox.has-prev-project .mv-lightbox-prev-wrap:has(.mv-lightbox-prev-preview:focus-visible) .mv-lightbox-prev-preview { display:flex; }
+}
+.mv-lightbox.has-prev-project .mv-lightbox-prev-wrap.preview-open .mv-lightbox-prev-preview { display:flex; }
 @media (max-width:600px) {
   .mv-lightbox[open] { height:100dvh; grid-template-columns:1fr 1fr; grid-template-rows:56px minmax(0,1fr) calc(56px + env(safe-area-inset-bottom,0px)); }
   .mv-lightbox figure { grid-column:1 / -1; grid-row:2; padding:0; box-sizing:border-box; }
   .mv-lightbox figcaption { padding:0 12px; margin:8px 0; }
-  .mv-lightbox-prev { grid-column:1; grid-row:3; justify-self:start; align-self:start; margin-left:8px; }
+  .mv-lightbox-prev-wrap { grid-column:1; grid-row:3; justify-self:start; align-self:start; margin-left:8px; }
   .mv-lightbox-next-wrap { grid-column:2; grid-row:3; justify-self:end; align-self:start; margin-right:8px; }
 
   .mv-lightbox-close { grid-column:2; grid-row:1; position:static; justify-self:end; align-self:center; margin-right:8px; }
@@ -978,6 +996,15 @@ body.mv-gallery-open { overflow:hidden; }
   .mv-lightbox-next-preview img { width:52px; height:52px; }
   .mv-lightbox-next-preview small { margin-bottom:3px; font-size:9px; }
   .mv-lightbox-next-preview strong { overflow-wrap:anywhere; }
+  .mv-lightbox.has-prev-project .mv-lightbox-prev { width:64px; height:54px; }
+  .mv-lightbox.has-prev-project .mv-lightbox-prev-label { font-size:9px; margin:0 0 4px; }
+  .mv-lightbox.has-prev-project .mv-lightbox-prev-preview {
+      top:auto; bottom:100%; left:0; transform:none; width:min(248px, calc(100vw - 20px));
+      font-size:12px;
+  }
+  .mv-lightbox-prev-preview img { width:52px; height:52px; }
+  .mv-lightbox-prev-preview small { margin-bottom:3px; font-size:9px; }
+  .mv-lightbox-prev-preview strong { overflow-wrap:anywhere; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }

@@ -199,12 +199,15 @@
         const path = window.location.pathname.replace(/index\.html$/, '');
         const projectIndex = projects.findIndex(p => p.path === path);
         const nextProject = projectIndex < 0 ? null : projects[(projectIndex + 1) % projects.length];
+        const prevProject = projectIndex < 0 ? null : projects[(projectIndex - 1 + projects.length) % projects.length];
         if (!images.length) return;
         const dialog = document.createElement('dialog');
         dialog.className = 'mv-lightbox';
         dialog.setAttribute('aria-label', 'Project image gallery');
         dialog.innerHTML = '<button type="button" class="mv-lightbox-close" aria-label="Close gallery">&#215;</button>' +
-            '<button type="button" class="mv-lightbox-prev" aria-label="Previous image"><svg class="mv-lightbox-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19"></path></svg></button>' +
+            '<div class="mv-lightbox-prev-wrap"><button type="button" class="mv-lightbox-prev" aria-label="Previous image"><svg class="mv-lightbox-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19"></path></svg>' +
+            '<span class="mv-lightbox-prev-label" aria-hidden="true">Previous project</span></button>' +
+            '<a class="mv-lightbox-prev-preview" id="mv-prev-project-preview"><img alt=""><span><small>Previous project</small><strong></strong></span></a></div>' +
             '<figure><div class="mv-lightbox-stage"><img alt="" draggable="false"></div><figcaption aria-live="polite"></figcaption></figure>' +
             '<div class="mv-lightbox-next-wrap"><button type="button" class="mv-lightbox-next" aria-label="Next image">' +
             '<svg class="mv-lightbox-arrow mv-lightbox-arrow--next" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19"></path></svg>' +
@@ -218,21 +221,30 @@
         const prev = dialog.querySelector('.mv-lightbox-prev');
         const next = dialog.querySelector('.mv-lightbox-next');
 
-        const nextWrap = dialog.querySelector('.mv-lightbox-next-wrap');
-        const preview = nextWrap.querySelector('.mv-lightbox-next-preview');
         const noHover = window.matchMedia('(hover: none), (pointer: coarse)');
-        if (nextProject) {
-            preview.href = nextProject.path;
-            preview.querySelector('img').src = nextProject.thumbnail;
-            preview.querySelector('strong').textContent = nextProject.title;
-        }
         let index = 0;
         let opener;
         function finalImage() { return index === images.length - 1; }
-        function setPreview(open) {
-            nextWrap.classList.toggle('preview-open', open);
-            if (finalImage() && nextProject && noHover.matches) next.setAttribute('aria-expanded', String(open));
-            else next.removeAttribute('aria-expanded');
+        const controls = [
+            {button:prev, side:'prev', label:'Previous', project:prevProject, boundary:()=>index === 0, delta:-1},
+            {button:next, side:'next', label:'Next', project:nextProject, boundary:finalImage, delta:1}
+        ];
+        for (const control of controls) {
+            control.wrap = control.button.parentElement;
+            control.preview = control.wrap.querySelector('.mv-lightbox-' + control.side + '-preview');
+            if (control.project) {
+                control.preview.href = control.project.path;
+                control.preview.querySelector('img').src = control.project.thumbnail;
+                control.preview.querySelector('strong').textContent = control.project.title;
+            }
+        }
+        function setPreview(active) {
+            for (const control of controls) {
+                const open = active === control;
+                control.wrap.classList.toggle('preview-open', open);
+                if (control.boundary() && control.project && noHover.matches) control.button.setAttribute('aria-expanded', String(open));
+                else control.button.removeAttribute('aria-expanded');
+            }
         }
         function showImage(i) {
             if (i < 0 || i >= images.length) return;
@@ -242,27 +254,30 @@
             large.src = source.currentSrc || source.src;
             large.alt = source.alt;
             caption.textContent = (index + 1) + ' / ' + images.length + (source.alt ? '  |  ' + source.alt : '');
-            const projectLink = finalImage() && !!nextProject;
-            dialog.classList.toggle('has-next-project', projectLink);
-            setPreview(false);
-            if (projectLink && noHover.matches) next.setAttribute('aria-controls', preview.id);
-            else next.removeAttribute('aria-controls');
-            prev.disabled = index === 0;
-            next.disabled = finalImage() && !nextProject;
-            next.setAttribute('aria-label', projectLink ? 'Next project: ' + nextProject.title : 'Next image');
+            setPreview(null);
+            for (const control of controls) {
+                const projectLink = control.boundary() && !!control.project;
+                dialog.classList.toggle('has-' + control.side + '-project', projectLink);
+                if (projectLink && noHover.matches) control.button.setAttribute('aria-controls', control.preview.id);
+                else control.button.removeAttribute('aria-controls');
+                control.button.disabled = control.boundary() && !control.project;
+                control.button.setAttribute('aria-label', projectLink ? control.label + ' project: ' + control.project.title : control.label + ' image');
+            }
         }
-        prev.addEventListener('click', () => showImage(index - 1));
-        next.addEventListener('click', () => {
-            if (finalImage() && nextProject) {
-                if (noHover.matches) setPreview(!nextWrap.classList.contains('preview-open'));
-                else window.location.assign(nextProject.path);
-            } else showImage(index + 1);
-        });
+        for (const control of controls) {
+            control.button.addEventListener('click', () => {
+                if (control.boundary() && control.project) {
+                    if (noHover.matches) setPreview(control.wrap.classList.contains('preview-open') ? null : control);
+                    else window.location.assign(control.project.path);
+                } else showImage(index + control.delta);
+            });
+        }
         close.addEventListener('click', () => dialog.close());
         dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
         dialog.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && nextWrap.classList.contains('preview-open')) {
-                event.preventDefault(); setPreview(false); next.focus(); return;
+            const active = controls.find(control => control.wrap.classList.contains('preview-open'));
+            if (event.key === 'Escape' && active) {
+                event.preventDefault(); setPreview(null); active.button.focus(); return;
             }
             if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                 event.preventDefault();
@@ -309,7 +324,7 @@
 
         const nativeTouch = 'ontouchstart' in window;
         function startGesture() {
-            setPreview(false);
+            setPreview(null);
             if (pointers.size === 0) {hadPinch=false; didMove=false;}
         }
         function applyGesture() {
@@ -385,7 +400,7 @@
         // Pointer Events remain available for pens and other devices that do
         // not expose a native touch stream.
         stage.addEventListener('pointerdown', event => {
-            if (event.pointerType === 'mouse') {setPreview(false);return;}
+            if (event.pointerType === 'mouse') {setPreview(null);return;}
             if (event.pointerType === 'touch' && nativeTouch) return;
             startGesture();
             pointers.set(event.pointerId,point(event));
@@ -410,7 +425,7 @@
         window.addEventListener('resize', renderZoom);
         dialog.addEventListener('close', () => {
             resetZoom();
-            setPreview(false);
+            setPreview(null);
             document.body.classList.remove('mv-gallery-open');
             if (opener) opener.focus({preventScroll:true});
         });
