@@ -204,10 +204,10 @@
         dialog.className = 'mv-lightbox';
         dialog.setAttribute('aria-label', 'Project image gallery');
         dialog.innerHTML = '<button type="button" class="mv-lightbox-close" aria-label="Close gallery">&#215;</button>' +
-            '<button type="button" class="mv-lightbox-prev" aria-label="Previous image">&#8249;</button>' +
+            '<button type="button" class="mv-lightbox-prev" aria-label="Previous image"><svg class="mv-lightbox-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19"></path></svg></button>' +
             '<figure><div class="mv-lightbox-stage"><img alt="" draggable="false"></div><figcaption aria-live="polite"></figcaption></figure>' +
             '<div class="mv-lightbox-next-wrap"><button type="button" class="mv-lightbox-next" aria-label="Next image">' +
-            '<span class="mv-lightbox-next-arrow" aria-hidden="true">&#8250;</span>' +
+            '<svg class="mv-lightbox-arrow mv-lightbox-arrow--next" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19"></path></svg>' +
             '<span class="mv-lightbox-next-label" aria-hidden="true">Next project</span></button>' +
             '<a class="mv-lightbox-next-preview" id="mv-next-project-preview"><img alt=""><span><small>Next project</small><strong></strong></span></a></div>';
         document.body.appendChild(dialog);

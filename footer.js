@@ -11,5 +11,21 @@ document.write(`
             </div>
         </div>
     </footer>
-    <a href="#" class="to-top" aria-label="Back to top">TOP<svg aria-hidden="true" viewBox="0 0 10 7"><path d="M1 6 L5 1.5 L9 6"></path></svg></a>
+    <button type="button" class="to-top" aria-label="Back to top">TOP<svg aria-hidden="true" viewBox="0 0 10 7"><path d="M1 6 L5 1.5 L9 6"></path></svg></button>
 `);
+
+(function () {
+    function bindBackToTop() {
+        const button = document.querySelector('.to-top');
+        if (!button) return;
+        button.addEventListener('click', () => {
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({top:0, left:window.scrollX, behavior:reducedMotion ? 'instant' : 'smooth'});
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindBackToTop);
+    } else {
+        bindBackToTop();
+    }
+})();
