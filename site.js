@@ -181,11 +181,24 @@
     }
 
 
+
+    const projects = [
+        {path:'/teahouse-game/', title:'Why Build?', thumbnail:'/images/game/gameplay-57-87.jpg'},
+        {path:'/first-semester-project/', title:'First Semester Project', thumbnail:'/images/service2.jpg'},
+        {path:'/second-semester-project/', title:'Second Semester Project', thumbnail:'/images/service3.jpg'},
+        {path:'/where-is-alhambra/', title:'Where is Alhambra?', thumbnail:'/images/service4.jpg'},
+        {path:'/kurama-dera-rhythm/', title:'Kurama-dera Rhythm Analysis', thumbnail:'/images/service5.jpg'},
+        {path:'/portrait-of-us/', title:'Portrait of Us', thumbnail:'/images/service1.jpg'}
+    ];
+
     // Project photographs and drawings share one full-screen gallery.
     function setupProjectGallery() {
         const project = document.querySelector('.project-content');
         if (!project || !('HTMLDialogElement' in window)) return;
         const images = Array.from(project.querySelectorAll('img')).filter(img => !img.closest('a'));
+        const path = window.location.pathname.replace(/index\.html$/, '');
+        const projectIndex = projects.findIndex(p => p.path === path);
+        const nextProject = projectIndex < 0 ? null : projects[(projectIndex + 1) % projects.length];
         if (!images.length) return;
         const dialog = document.createElement('dialog');
         dialog.className = 'mv-lightbox';
@@ -193,7 +206,10 @@
         dialog.innerHTML = '<button type="button" class="mv-lightbox-close" aria-label="Close gallery">&#215;</button>' +
             '<button type="button" class="mv-lightbox-prev" aria-label="Previous image">&#8249;</button>' +
             '<figure><div class="mv-lightbox-stage"><img alt="" draggable="false"></div><figcaption aria-live="polite"></figcaption></figure>' +
-            '<button type="button" class="mv-lightbox-next" aria-label="Next image">&#8250;</button>';
+            '<div class="mv-lightbox-next-wrap"><button type="button" class="mv-lightbox-next" aria-label="Next image">' +
+            '<span class="mv-lightbox-next-arrow" aria-hidden="true">&#8250;</span>' +
+            '<span class="mv-lightbox-next-label" aria-hidden="true">Next project</span></button>' +
+            '<a class="mv-lightbox-next-preview" id="mv-next-project-preview"><img alt=""><span><small>Next project</small><strong></strong></span></a></div>';
         document.body.appendChild(dialog);
         const stage = dialog.querySelector('.mv-lightbox-stage');
         const large = stage.querySelector('img');
@@ -201,22 +217,53 @@
         const close = dialog.querySelector('.mv-lightbox-close');
         const prev = dialog.querySelector('.mv-lightbox-prev');
         const next = dialog.querySelector('.mv-lightbox-next');
+
+        const nextWrap = dialog.querySelector('.mv-lightbox-next-wrap');
+        const preview = nextWrap.querySelector('.mv-lightbox-next-preview');
+        const noHover = window.matchMedia('(hover: none), (pointer: coarse)');
+        if (nextProject) {
+            preview.href = nextProject.path;
+            preview.querySelector('img').src = nextProject.thumbnail;
+            preview.querySelector('strong').textContent = nextProject.title;
+        }
         let index = 0;
         let opener;
+        function finalImage() { return index === images.length - 1; }
+        function setPreview(open) {
+            nextWrap.classList.toggle('preview-open', open);
+            if (finalImage() && nextProject && noHover.matches) next.setAttribute('aria-expanded', String(open));
+            else next.removeAttribute('aria-expanded');
+        }
         function showImage(i) {
+            if (i < 0 || i >= images.length) return;
             resetZoom();
-            index = (i + images.length) % images.length;
+            index = i;
             const source = images[index];
             large.src = source.currentSrc || source.src;
             large.alt = source.alt;
             caption.textContent = (index + 1) + ' / ' + images.length + (source.alt ? '  |  ' + source.alt : '');
+            const projectLink = finalImage() && !!nextProject;
+            dialog.classList.toggle('has-next-project', projectLink);
+            setPreview(false);
+            if (projectLink && noHover.matches) next.setAttribute('aria-controls', preview.id);
+            else next.removeAttribute('aria-controls');
+            prev.disabled = index === 0;
+            next.disabled = finalImage() && !nextProject;
+            next.setAttribute('aria-label', projectLink ? 'Next project: ' + nextProject.title : 'Next image');
         }
-        prev.hidden = next.hidden = images.length < 2;
         prev.addEventListener('click', () => showImage(index - 1));
-        next.addEventListener('click', () => showImage(index + 1));
+        next.addEventListener('click', () => {
+            if (finalImage() && nextProject) {
+                if (noHover.matches) setPreview(!nextWrap.classList.contains('preview-open'));
+                else window.location.assign(nextProject.path);
+            } else showImage(index + 1);
+        });
         close.addEventListener('click', () => dialog.close());
         dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
         dialog.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && nextWrap.classList.contains('preview-open')) {
+                event.preventDefault(); setPreview(false); next.focus(); return;
+            }
             if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                 event.preventDefault();
                 showImage(index + (event.key === 'ArrowLeft' ? -1 : 1));
@@ -259,19 +306,14 @@
         function beginSingle(p) {
             gesture = {type:zoom>1.01?'pan':'swipe',start:p,panX,panY};
         }
-        stage.addEventListener('pointerdown', event => {
-            if (event.pointerType === 'mouse') return;
+
+        const nativeTouch = 'ontouchstart' in window;
+        function startGesture() {
+            setPreview(false);
             if (pointers.size === 0) {hadPinch=false; didMove=false;}
-            pointers.set(event.pointerId,point(event));
-            stage.setPointerCapture(event.pointerId);
-            if (pointers.size===1) beginSingle(point(event));
-            if (pointers.size===2) beginPinch();
-        });
-        stage.addEventListener('pointermove', event => {
-            if (!pointers.has(event.pointerId) || !gesture) return;
-            event.preventDefault();
-            const p=point(event);
-            pointers.set(event.pointerId,p);
+        }
+        function applyGesture() {
+            if (!gesture) return;
             if (pointers.size>=2 && gesture.type==='pinch') {
                 const [a,b]=Array.from(pointers.values());
                 const center=relative(midpoint(a,b));
@@ -282,17 +324,18 @@
                 panY=center.y-(gesture.center.y-gesture.panY)*ratio;
                 didMove=true; renderZoom();
             } else if (pointers.size===1 && gesture.type!=='pinch') {
+                const p=pointers.values().next().value;
                 const dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
                 if (Math.hypot(dx,dy)>8) didMove=true;
                 if (gesture.type==='pan') {
                     panX=gesture.panX+dx;panY=gesture.panY+dy;renderZoom();
                 }
             }
-        });
-        function finishPointer(event, cancelled) {
-            if (!pointers.has(event.pointerId)) return;
-            const p=point(event), previous=gesture;
-            pointers.delete(event.pointerId);
+        }
+        function finishPointer(id, p, cancelled) {
+            if (!pointers.has(id)) return;
+            const previous=gesture;
+            pointers.delete(id);
             if (pointers.size>=2) {beginPinch();return;}
             if (pointers.size===1) {beginSingle(pointers.values().next().value);return;}
             gesture=null;
@@ -312,13 +355,62 @@
                 } else lastTap=null;
             } else lastTap=null;
         }
-        stage.addEventListener('pointerup', event => finishPointer(event,false));
-        stage.addEventListener('pointercancel', event => finishPointer(event,true));
-        stage.addEventListener('lostpointercapture', event => finishPointer(event,true));
+        // Native Touch Events explicitly cancel browser gestures. This is
+        // especially important in mobile webviews that do not consistently
+        // honour touch-action or pointer capture after a two-finger pinch.
+        stage.addEventListener('touchstart', event => {
+            if (event.cancelable) event.preventDefault();
+            startGesture();
+            for (const t of Array.from(event.changedTouches)) pointers.set(t.identifier,point(t));
+            if (pointers.size>=2) beginPinch();
+            else if (pointers.size===1) beginSingle(pointers.values().next().value);
+        }, {passive:false});
+        stage.addEventListener('touchmove', event => {
+            if (event.cancelable) event.preventDefault();
+            for (const t of Array.from(event.touches)) {
+                if (pointers.has(t.identifier)) pointers.set(t.identifier,point(t));
+            }
+            applyGesture();
+        }, {passive:false});
+        function finishTouches(event, cancelled) {
+            if (event.cancelable) event.preventDefault();
+            // The remaining finger may have moved just before another lifted.
+            for (const t of Array.from(event.touches)) {
+                if (pointers.has(t.identifier)) pointers.set(t.identifier,point(t));
+            }
+            for (const t of Array.from(event.changedTouches)) finishPointer(t.identifier,point(t),cancelled);
+        }
+        stage.addEventListener('touchend', event => finishTouches(event,false), {passive:false});
+        stage.addEventListener('touchcancel', event => finishTouches(event,true), {passive:false});
+        // Pointer Events remain available for pens and other devices that do
+        // not expose a native touch stream.
+        stage.addEventListener('pointerdown', event => {
+            if (event.pointerType === 'mouse') {setPreview(false);return;}
+            if (event.pointerType === 'touch' && nativeTouch) return;
+            startGesture();
+            pointers.set(event.pointerId,point(event));
+            try {stage.setPointerCapture(event.pointerId);} catch (_) {}
+            if (pointers.size===1) beginSingle(point(event));
+            if (pointers.size===2) beginPinch();
+        });
+        stage.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch' && nativeTouch) return;
+            if (!pointers.has(event.pointerId)) return;
+            event.preventDefault();
+            pointers.set(event.pointerId,point(event));applyGesture();
+        });
+        function finishPointerEvent(event, cancelled) {
+            if (event.pointerType === 'touch' && nativeTouch) return;
+            finishPointer(event.pointerId,point(event),cancelled);
+        }
+        stage.addEventListener('pointerup', event => finishPointerEvent(event,false));
+        stage.addEventListener('pointercancel', event => finishPointerEvent(event,true));
+        stage.addEventListener('lostpointercapture', event => finishPointerEvent(event,true));
         large.addEventListener('load', renderZoom);
         window.addEventListener('resize', renderZoom);
         dialog.addEventListener('close', () => {
             resetZoom();
+            setPreview(false);
             document.body.classList.remove('mv-gallery-open');
             if (opener) opener.focus({preventScroll:true});
         });
@@ -339,51 +431,10 @@
         });
     }
 
-    // Follow the same project sequence as the portfolio catalogue.
-    function setupProjectNavigation() {
-        const projects = [
-            ['/teahouse-game/', 'Why Build?'],
-            ['/first-semester-project/', 'First Semester Project'],
-            ['/second-semester-project/', 'Second Semester Project'],
-            ['/where-is-alhambra/', 'Where is Alhambra?'],
-            ['/kurama-dera-rhythm/', 'Kurama-dera Rhythm Analysis'],
-            ['/portrait-of-us/', 'Portrait of Us']
-        ];
-        const i = projects.findIndex(p => p[0] === window.location.pathname);
-        const section = document.querySelector('.project-content');
-        if (i < 0 || !section) return;
-        const nav = document.createElement('nav');
-        nav.className = 'mv-project-nav';
-        nav.setAttribute('aria-label', 'Other projects');
-        const previous = projects[(i + projects.length - 1) % projects.length];
-        const next = projects[(i + 1) % projects.length];
-        function makeLink(project, direction) {
-            const a = document.createElement('a');
-            a.href = project[0];
-            a.rel = direction === 'Previous' ? 'prev' : 'next';
-            const arrow = document.createElement('span');
-            arrow.className = 'mv-project-arrow';
-            arrow.setAttribute('aria-hidden', 'true');
-            arrow.textContent = direction === 'Previous' ? '\u2190' : '\u2192';
-            const copy = document.createElement('span');
-            const label = document.createElement('small');
-            label.textContent = direction + ' project';
-            const title = document.createElement('strong');
-            title.textContent = project[1];
-            copy.append(label, title);
-            if (direction === 'Previous') a.append(arrow, copy);
-            else { a.className = 'mv-next-project'; a.append(copy, arrow); }
-            return a;
-        }
-        nav.append(makeLink(previous, 'Previous'), makeLink(next, 'Next'));
-        section.appendChild(nav);
-    }
-
     function init() {
         cleanLegacyUrl();
         cleanLinks();
         setupProjectGallery();
-        setupProjectNavigation();
         injectLanguageButtons();
         loadTranslationWidget();
         wireContactForm();
